@@ -23,16 +23,16 @@ In normal chess you ask: what does he answer? Here you ask: what do **both** of 
 ## Start
 
 ```
-./setup.sh                  # builds him for your computer and tests him: Linux or macOS, Python 3.8+ and Rust
+bash setup.sh               # builds him for your computer and tests him: Linux or macOS, Python 3.8+ and Rust
 python3 halo_uci.py         # he listens. Type:  go
 ```
 
 **In the 4PlayerChess window:**
 
 ```
-./install_gui.sh                          # the window is in ~/4PlayerChess
-./install_gui.sh /path/to/4PlayerChess    # it is somewhere else
-./install_gui.sh --back                   # the window gets its old engine back
+bash install_gui.sh                          # the window is in ~/4PlayerChess
+bash install_gui.sh /path/to/4PlayerChess    # it is somewhere else
+bash install_gui.sh --back                   # the window gets its old engine back
 ```
 
 Then start the window as always: `cd ~/4PlayerChess && python3 4pc.py`. He thinks one second a move there. More: `HALO_TIME=3 python3 4pc.py`.

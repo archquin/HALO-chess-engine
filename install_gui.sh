@@ -8,8 +8,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")"; HERE="$PWD"; PY="${PYTHON:-python3}"
 BACK=0; if [ "${1:-}" = "--back" ]; then BACK=1; shift; fi
 GUI="${1:-$HOME/4PlayerChess}"; MAIN="$GUI/gui/main.py"
 if [ ! -f "$MAIN" ]; then echo "I can't find the window in $GUI. Tell me where it is:  ./install_gui.sh /path/to/4PlayerChess"; exit 1; fi
-NEW="$(cat chess4mm/src/*.rs chess4mm/src/*/*.rs | cksum)"
-if [ $BACK = 0 ] && { [ "$(cat lib/built_from 2>/dev/null)" != "$NEW" ] || ! "$PY" selftest.py >/dev/null 2>&1; }; then ./setup.sh || exit 1; fi      # (built again when the engine has changed)
+NEW="$(cat chess4mm/src/*.rs chess4mm/src/*/*.rs 2>/dev/null | cksum)"
+if [ $BACK = 0 ] && { [ "$(cat lib/built_from 2>/dev/null)" != "$NEW" ] || ! "$PY" selftest.py >/dev/null 2>&1; }; then bash ./setup.sh || exit 1; fi      # (built again when the engine has changed)
 "$PY" - "$MAIN" "$HERE/halo_gui" $BACK <<'PYTHON'
 import os, re, shutil, subprocess, sys, time
 main, halo, back = sys.argv[1], sys.argv[2], sys.argv[3] == '1'; s = open(main, encoding='utf-8').read(); L = re.compile(r"^(\s*ENGINE_PATH\s*=\s*)(['\"])(.*?)\2[^\n]*$", re.M); m = L.search(s)

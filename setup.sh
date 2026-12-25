@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # setup.sh - builds HALO for this computer and tests him. Everything stays in this folder (./lib), nothing else on the computer changes
 # except Python packages that are missing (numpy, maturin).
-#   ./setup.sh
+#   bash setup.sh
 # Needs: Python 3.8 or newer with pip, and Rust (https://rustup.rs). Works on Linux and macOS.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -9,8 +9,13 @@ say() { printf '\n== %s\n' "$*"; }
 die() { printf '\nFAILED: %s\n' "$*" >&2; exit 1; }
 PY="${PYTHON:-python3}"
 command -v "$PY" >/dev/null || die "$PY not found"
+# on GitHub the engine's source is one packed file and the nets lie beside the scripts: put them where they belong
+if [ ! -f chess4mm/Cargo.toml ]; then { [ -f chess4mm.tar.xz ] && tar -xJf chess4mm.tar.xz && [ -f chess4mm/Cargo.toml ]; } || die "the engine's source is missing: neither the folder chess4mm nor a good chess4mm.tar.xz is here"; fi
+[ -f nets ] && rm -f nets
+mkdir -p nets
+for n in law feel finger; do [ -f "nets/halo_8.$n.npz" ] || cp "halo_8.$n.npz" nets/ 2>/dev/null || die "the file halo_8.$n.npz is missing"; done
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-command -v cargo >/dev/null || die "Rust not found. Install it with:  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   then run ./setup.sh again"
+command -v cargo >/dev/null || die "Rust not found. Install it with:  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   then run  bash setup.sh  again"
 "$PY" -m pip --version >/dev/null 2>&1 || die "pip is missing for $PY"
 # newer pips want --break-system-packages for the system's Python, older ones do not know it
 pipi() { "$PY" -m pip install -q "$@" >/dev/null 2>&1 || "$PY" -m pip install -q --break-system-packages "$@" >/dev/null 2>&1 || "$PY" -m pip install -q --user "$@"; }
