@@ -93,9 +93,22 @@ python3 engine_match.py --a "python3 halo_uci.py" --name-a HALO --b "/path/to/ot
 
 Every opening is played twice with the sides changed. Ctrl+C stops it, the same command goes on where it stopped.
 
+## Honest notes
+
+- The +244 is HALO against HALO. HALO 8 has not played other engines yet.
+- The +244 was played with 0.1 seconds for every move, not with a game clock. Both sides could spread their time (`OwnTime`): HALO 8 used 102 ms a move on average, HALO 7 113 ms. A game was stopped after 240 moves and the pieces decided.
+- 0.1 seconds a move is fast chess. Slower games and a real clock are not measured.
+- He looks at fewer boards a second than HALO 7, about a fifth fewer. He wins anyway, because he understands more of each one.
+- Tried and thrown out, because it did not win: other forms of attention, echoes, temperature in his thinking time, sorting moves by what they make possible later, a different size for each kind of piece.
+- Fastest on processors with AVX-512, then AVX2. If the fast version does not compile, `setup.sh` builds a plain one.
+- Something wrong? Please send the output of `python3 selftest.py` and the file `build.log`.
 
 ## Thanks
 
 - **Lessons:** the law and the feeling were taught with the dataset [sf-4pc-datagen-80](https://huggingface.co/datasets/4pc-engine/sf-4pc-datagen-80) by **4pc-engine** on Hugging Face: boards of four-player chess with the scores of a four-player Stockfish. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The boards were filtered and turned into lessons for HALO. The dataset itself is not in this package.
 - **Openings:** `openings_4pc.txt`, 1,000 balanced positions from the [4pchess](https://github.com/obryanlouis/4pchess) project, MIT licence, (c) 2023 obryanlouis.
 - Many ideas of his search and his memory are known from normal chess engines such as Stockfish and Ethereal. The code was written anew for four players.
+
+## Licence
+
+MIT, see `LICENSE`. Copyright (c) 2026 Alexis Kafantaris. The work of others keeps its own licence, see `THIRD_PARTY.md`: please keep both files when you pass HALO on.

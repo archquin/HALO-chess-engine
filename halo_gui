@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""halo_gui - HALO in the 4PlayerChess window. ./install_gui.sh puts him there.
+The window starts this small program for every move, for the check of your own moves and for its Analyze and Deep think buttons.
+It only passes the question on to HALO (halo_server.py), who stays awake between the moves and goes to sleep after 15 minutes without a question.
+
+Settings (write them in front of the start command, for example  HALO_TIME=3 python3 4pc.py ):
+  HALO_TIME=1       seconds he thinks about a move
+  HALO_ANALYSE=1    seconds for the button Analyze
+  HALO_CHECK=0.1    seconds for the check of your own moves (MM_BLUNDER=0 turns it off)
+  HALO_THREADS=1    how many cores he uses (all test matches were played with one)
+  HALO_HASH=256     his memory in MB
+  MM_DEEP_TIME=60   seconds for the button Deep think"""
+import _socket, os, sys, zlib
+HERE = os.path.dirname(os.path.realpath(__file__)); ARGS = sys.argv[1:]
+if not ARGS or ARGS[0] not in ('move', 'check'): sys.exit(0)
+KIND = 'play' if ARGS[0] == 'move' and '--sims' in ARGS else 'check'      # two of him are awake: one plays, the other one checks your moves and analyses
+ENV = [f'{k}={os.environ[k]}' for k in ('HALO_TIME', 'HALO_ANALYSE', 'HALO_CHECK', 'MM_TIME', 'MM_TMMAX', 'MM_GUI_WAIT') if k in os.environ]
+QUESTION = ('\0'.join(ARGS + ['\1'] + ENV) + '\n').encode()
+SERVER = [sys.executable, os.path.join(HERE, 'halo_server.py')]
+
+
+def when(f):
+    try: return str(os.stat(os.path.join(HERE, f)).st_mtime_ns)
+    except OSError: return '-'
+
+
+def ask(path):
+    s = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+    try:
+        s.connect(path); s.sendall(QUESTION); a = b''
+        while True:
+            x = s.recv(65536)
+            if not x: break
+            a += x
+        code, out, err = a.decode().split('\0'); return int(code), out, err
+    except (OSError, ValueError): return None
+    finally: s.close()
+
+
+def main():
+    word = '|'.join([HERE] + [when(f) for f in ('halo_server.py', 'halo_engine.py', 'nets/halo_8.law.npz', 'nets/halo_8.feel.npz', 'nets/halo_8.finger.npz', 'lib/chess4mm')] + [os.environ.get(k, '') for k in ('HALO_THREADS', 'HALO_HASH')])      # (after an update a new HALO wakes up)
+    room = f'/tmp/halo-{os.getuid()}'
+    try: os.mkdir(room, 0o700)
+    except OSError: pass
+    try: st = os.lstat(room); mine = st.st_uid == os.getuid() and not st.st_mode & 0o077
+    except OSError: mine = False
+    if mine:
+        path = f'{room}/{KIND}-{zlib.crc32(word.encode()):08x}'; r = ask(path)
+        if r is None:                                                     # he is asleep: wake him up
+            import subprocess, time
+            subprocess.Popen(SERVER + [KIND, path], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd='/'); end = time.time() + 15
+            while r is None and time.time() < end: time.sleep(0.01); r = ask(path) if os.path.exists(path) else None
+        if r is not None: sys.stderr.write(r[2]); sys.stdout.write(r[1]); sys.stdout.flush(); sys.exit(r[0])
+    os.execv(sys.executable, SERVER + ['once'] + ARGS)                    # no way to stay awake here: one answer, from zero
+
+
+main()
