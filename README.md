@@ -93,15 +93,6 @@ python3 engine_match.py --a "python3 halo_uci.py" --name-a HALO --b "/path/to/ot
 
 Every opening is played twice with the sides changed. Ctrl+C stops it, the same command goes on where it stopped.
 
-## Honest notes
-
-- The +244 is HALO against HALO. HALO 8 has not played other engines yet.
-- The +244 was played with 0.1 seconds for every move, not with a game clock. Both sides could spread their time (`OwnTime`): HALO 8 used 102 ms a move on average, HALO 7 113 ms. A game was stopped after 240 moves and the pieces decided.
-- 0.1 seconds a move is fast chess. Slower games and a real clock are not measured.
-- He looks at fewer boards a second than HALO 7, about a fifth fewer. He wins anyway, because he understands more of each one.
-- Tried and thrown out, because it did not win: other forms of attention, echoes, temperature in his thinking time, sorting moves by what they make possible later, a different size for each kind of piece.
-- Fastest on processors with AVX-512, then AVX2. If the fast version does not compile, `setup.sh` builds a plain one.
-- Something wrong? Please send the output of `python3 selftest.py` and the file `build.log`.
 
 ## Thanks
 
